@@ -4,6 +4,10 @@ let computerScore = 0;
 const buttons = document.querySelector("#buttons");
 buttons.childNodes.forEach((element) => element.addEventListener("click", () => playRound(element.getAttribute("id"))));
 
+const resultString = document.querySelector(".result > p");
+const humanScoreDOM = document.querySelector(".playerScore");
+const computerScoreDOM = document.querySelector(".computerScore");
+
 const choices = ["rock", "paper", "scissors"];
 function getComputerChoice() {
   return choices[Math.floor(Math.random() * 3)];
@@ -12,30 +16,85 @@ function getComputerChoice() {
 function playRound(humanChoice) {
   const computerChoice = getComputerChoice();
   if (humanChoice === computerChoice) {
-    console.log(`It's a tie! You both chose ${humanChoice[0].toUpperCase() + humanChoice.substring(1)}.`);
+    resultString.textContent = `It's a tie! You both chose ${humanChoice[0].toUpperCase() + humanChoice.substring(1)}.`;
   } else if (humanChoice === "rock") {
     if (computerChoice === "paper") {
-      console.log("You lose! Paper beats Rock.");
+      resultString.textContent = "You lose! Paper beats Rock.";
       computerScore++;
     } else {
-      console.log("You win! Rock beats scissors.");
+      resultString.textContent = "You win! Rock beats scissors.";
       humanScore++;
     }
   } else if (humanChoice === "paper") {
     if (computerChoice === "scissors") {
-      console.log("You lose! Scissors beat Paper.");
+      resultString.textContent ="You lose! Scissors beat Paper.";
       computerScore++;
     } else {
-      console.log("You win! Paper beats Rock.");
+      resultString.textContent ="You win! Paper beats Rock.";
       humanScore++;
     }
   } else if (humanChoice === "scissors") {
     if (computerChoice === "rock") {
-      console.log("You lose! Rock beats Scissors.");
+      resultString.textContent ="You lose! Rock beats Scissors.";
       computerScore++;
     } else {
-      console.log("You win! Scissors beat Paper.");
+      resultString.textContent ="You win! Scissors beat Paper.";
       humanScore++;
     }
+  }
+
+  humanScoreDOM.textContent = humanScore;
+  computerScoreDOM.textContent = computerScore;
+
+  if (humanScore >= 5 || computerScore >= 5) {
+    toggleButtons();
+    endGame();
+  }
+}
+
+function endGame() {
+  const gameOver = document.createElement("h1");
+  gameOver.textContent = "GAME OVER";
+  gameOver.classList.add("gameOver");
+  document.body.appendChild(gameOver);
+
+  if (humanScore > computerScore) {
+    const congrats = document.createElement("p");
+    congrats.textContent = "Congratulations, you win!";
+    congrats.classList.add("ending");
+    document.body.appendChild(congrats);
+  } else {
+    const losingText = document.createElement("p");
+    losingText.textContent = "You lose!";
+    losingText.classList.add("ending");
+    document.body.appendChild(losingText);
+  }
+
+  const restartBtn = document.createElement("button");
+  restartBtn.textContent = "Play again?";
+  restartBtn.classList.add("restart");
+  restartBtn.addEventListener("click", restartGame);
+  document.body.appendChild(restartBtn);
+}
+
+function restartGame() {
+  humanScore = 0;
+  computerScore = 0;
+  resultString.textContent = "";
+  humanScoreDOM.textContent = "0";
+  computerScoreDOM.textContent = "0";
+
+  document.querySelector(".gameOver").remove();
+  document.querySelector(".ending").remove();
+  document.querySelector(".restart").remove();
+
+  toggleButtons();
+}
+
+function toggleButtons() {
+  if (buttons.firstChild.disabled === true) {
+    buttons.childNodes.forEach(button => button.disabled = false);
+  } else {
+    buttons.childNodes.forEach(button => button.disabled = true);
   }
 }
